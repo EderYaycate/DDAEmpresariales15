@@ -18,3 +18,5 @@ crear-admin.bat
 # Variables de entorno con la clave secreta
 backend/.env
 subir-a-github.bat
+crear-personal.bat
+frontend-log.txt

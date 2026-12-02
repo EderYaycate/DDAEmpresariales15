@@ -1,5 +1,6 @@
 import { Link } from "react-router-dom";
 
+import { useAuth } from "../../context/AuthContext";
 import { useCart } from "../../context/CartContext";
 
 const money = (value) =>
@@ -8,6 +9,9 @@ const money = (value) =>
 export default function ProductCard({ product, onDelete }) {
   // The card does not keep a cart of its own: it writes into the shared one.
   const { addItem } = useCart();
+  // Editing and deleting belong to the shop. Hiding them is tidiness: the
+  // permission that stops a customer is IsStaffOrReadOnly in the API.
+  const { isStaff } = useAuth();
   const outOfStock = product.stock === 0;
 
   return (
@@ -36,10 +40,14 @@ export default function ProductCard({ product, onDelete }) {
           >
             Agregar
           </button>
-          <Link className="btn btn--ghost" to={`/productos/${product.id}/editar`}>Editar</Link>
-          <button className="btn btn--danger" type="button" onClick={() => onDelete(product)}>
-            Eliminar
-          </button>
+          {isStaff && (
+            <>
+              <Link className="btn btn--ghost" to={`/productos/${product.id}/editar`}>Editar</Link>
+              <button className="btn btn--danger" type="button" onClick={() => onDelete(product)}>
+                Eliminar
+              </button>
+            </>
+          )}
         </div>
       </div>
     </article>

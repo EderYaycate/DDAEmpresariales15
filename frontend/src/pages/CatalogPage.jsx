@@ -3,10 +3,14 @@ import { Link } from "react-router-dom";
 
 import CategoryFilter from "../components/CategoryFilter/CategoryFilter";
 import ProductCard from "../components/ProductCard/ProductCard";
+import { useAuth } from "../context/AuthContext";
 import { listCategories } from "../services/categoryService";
 import { deleteProduct, listProducts } from "../services/productService";
 
 export default function CatalogPage() {
+  // Audit finding: the shop's buttons were shown to everyone. They are hidden
+  // now; the API refuses them anyway, which is the check that counts.
+  const { isStaff } = useAuth();
   const [products, setProducts] = useState([]);
   const [categories, setCategories] = useState([]);
   const [selected, setSelected] = useState("");
@@ -47,7 +51,9 @@ export default function CatalogPage() {
             {loading ? "Cargando…" : `${products.length} producto(s)`}
           </p>
         </div>
-        <Link className="btn btn--primary" to="/productos/nuevo">+ Nuevo producto</Link>
+        {isStaff && (
+          <Link className="btn btn--primary" to="/productos/nuevo">+ Nuevo producto</Link>
+        )}
       </div>
 
       <CategoryFilter categories={categories} value={selected} onChange={setSelected} />
