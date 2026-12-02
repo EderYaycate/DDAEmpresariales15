@@ -3,6 +3,13 @@ REM Copiar este archivo como iniciar-backend.bat y poner las credenciales
 REM que acordo el equipo. El archivo con credenciales NO se sube al repo.
 cd /d "%~dp0backend"
 
+if not exist .env (
+    echo Falta backend\.env. Copia backend\.env.ejemplo como backend\.env
+    echo y escribe una clave secreta nueva antes de continuar.
+    pause
+    exit /b 1
+)
+
 if not exist venv (
     echo Creando entorno virtual...
     python -m venv venv
@@ -19,7 +26,7 @@ python manage.py migrate
 echo Cargando el catalogo de prueba...
 python manage.py seed_catalog
 
-echo Creando los dos usuarios de prueba...
+echo Creando los usuarios de prueba...
 python manage.py seed_users --user1 USUARIO1 --pass1 CLAVE1 --user2 USUARIO2 --pass2 CLAVE2
 
 echo.

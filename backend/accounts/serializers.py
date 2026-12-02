@@ -13,7 +13,10 @@ class UserSerializer(serializers.ModelSerializer):
 
     class Meta:
         model = User
-        fields = ["id", "username", "first_name", "last_name", "email"]
+        # is_staff is here because the client needs to know whether to show the
+        # product form. It is a hint for the interface, not a permission: the
+        # permission is checked again in the API on every write.
+        fields = ["id", "username", "first_name", "last_name", "email", "is_staff"]
 
 
 class LoginSerializer(serializers.Serializer):

@@ -1,7 +1,11 @@
 // Where the identity lives: ONE place, shared by every screen.
+//
+// Week 15: this file no longer touches the tokens. It knows WHO is logged in;
+// the api client knows WHAT the token is. That split is why the expiry logic
+// could be written once, in the interceptor, instead of on every screen.
 import { createContext, useCallback, useContext, useEffect, useMemo, useState } from "react";
 
-import { TOKEN_KEY } from "../services/apiClient";
+import { setSessionExpiredHandler } from "../services/apiClient";
 import * as authService from "../services/authService";
 
 const USER_KEY = "tecsupshop.user";
@@ -17,6 +21,7 @@ export function AuthProvider({ children }) {
   });
   const [loading, setLoading] = useState(false);
   const [error, setError] = useState("");
+  const [expired, setExpired] = useState(false);
 
   useEffect(() => {
     if (user) {
@@ -26,14 +31,31 @@ export function AuthProvider({ children }) {
     }
   }, [user]);
 
+  // If the stored user is there but the session is not, the two had drifted
+  // apart (the tokens were cleared or expired while the tab was closed).
+  useEffect(() => {
+    if (user && !authService.hasSession()) {
+      setUser(null);
+    }
+  }, [user]);
+
+  // The interceptor calls this when refreshing failed. The provider is the
+  // one that can clear the user; the api client only clears the tokens.
+  useEffect(() => {
+    setSessionExpiredHandler(() => {
+      setUser(null);
+      setExpired(true);
+    });
+  }, []);
+
   const signIn = useCallback(async (username, password) => {
     setLoading(true);
     setError("");
+    setExpired(false);
     try {
-      const data = await authService.login(username, password);
-      localStorage.setItem(TOKEN_KEY, data.token);
-      setUser(data.user);
-      return data.user;
+      const signedIn = await authService.login(username, password);
+      setUser(signedIn);
+      return signedIn;
     } catch (err) {
       const detail =
         err.response?.data?.detail ??
@@ -51,15 +73,24 @@ export function AuthProvider({ children }) {
       await authService.logout();
     } catch {
       // If the server is unreachable we still log out locally: leaving the
-      // session open in the browser would be worse.
+      // session open in the browser would be worse. logout() clears the
+      // tokens in its finally block either way.
     }
-    localStorage.removeItem(TOKEN_KEY);
     setUser(null);
   }, []);
 
   const value = useMemo(
-    () => ({ user, isAuthenticated: Boolean(user), loading, error, signIn, signOut }),
-    [user, loading, error, signIn, signOut]
+    () => ({
+      user,
+      isAuthenticated: Boolean(user),
+      isStaff: Boolean(user?.is_staff),
+      loading,
+      error,
+      expired,
+      signIn,
+      signOut,
+    }),
+    [user, loading, error, expired, signIn, signOut]
   );
 
   return <AuthContext.Provider value={value}>{children}</AuthContext.Provider>;

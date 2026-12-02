@@ -7,7 +7,7 @@ export default function LoginPage() {
   // Controlled form: React owns the values, the DOM only displays them.
   const [username, setUsername] = useState("");
   const [password, setPassword] = useState("");
-  const { signIn, loading, error, isAuthenticated } = useAuth();
+  const { signIn, loading, error, expired, isAuthenticated } = useAuth();
   const navigate = useNavigate();
   const location = useLocation();
 
@@ -54,6 +54,12 @@ export default function LoginPage() {
             required
           />
         </label>
+
+        {expired && !error && (
+          <p className="alert alert--error">
+            Tu sesión caducó. Vuelve a ingresar para continuar.
+          </p>
+        )}
 
         {error && <p className="alert alert--error">{error}</p>}
 

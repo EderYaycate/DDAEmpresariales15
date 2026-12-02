@@ -4,7 +4,7 @@ from decimal import Decimal
 from django.contrib.auth.models import User
 from django.urls import reverse
 from rest_framework import status
-from rest_framework.authtoken.models import Token
+from rest_framework_simplejwt.tokens import RefreshToken
 from rest_framework.test import APITestCase
 
 from catalog.models import Category, Product
@@ -14,7 +14,9 @@ from orders.models import Order
 class OrderApiTests(APITestCase):
     def setUp(self):
         self.user = User.objects.create_user(username="tester", password="pass-de-prueba-123")
-        self.token = Token.objects.create(user=self.user)
+        # Week 15: the token is a JWT, issued in memory and signed; it is not
+        # a row in a table any more.
+        self.access = str(RefreshToken.for_user(self.user).access_token)
         self.category = Category.objects.create(name="Periféricos")
         self.product = Product.objects.create(
             category=self.category, name="Teclado mecánico",
@@ -22,7 +24,7 @@ class OrderApiTests(APITestCase):
         )
 
     def auth(self):
-        self.client.credentials(HTTP_AUTHORIZATION=f"Token {self.token.key}")
+        self.client.credentials(HTTP_AUTHORIZATION=f"Bearer {self.access}")
 
     # --- identity -----------------------------------------------------
     def test_orders_require_identity(self):
@@ -37,7 +39,8 @@ class OrderApiTests(APITestCase):
             format="json",
         )
         self.assertEqual(response.status_code, status.HTTP_200_OK)
-        self.assertIn("token", response.data)
+        self.assertIn("access", response.data)
+        self.assertIn("refresh", response.data)
         self.assertEqual(response.data["user"]["username"], "tester")
         self.assertNotIn("password", response.data["user"])
 

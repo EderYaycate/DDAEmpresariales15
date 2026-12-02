@@ -4,7 +4,7 @@ import { useAuth } from "../../context/AuthContext";
 import { useCart } from "../../context/CartContext";
 
 export default function Header() {
-  const { user, isAuthenticated, signOut } = useAuth();
+  const { user, isAuthenticated, isStaff, signOut } = useAuth();
   const { count } = useCart();
   const navigate = useNavigate();
 
@@ -25,6 +25,8 @@ export default function Header() {
           {count > 0 && <span className="badge badge--count">{count}</span>}
         </Link>
         {isAuthenticated && <Link to="/mis-pedidos">Mis pedidos</Link>}
+        {/* Only the shop sees the link; the API checks it again anyway. */}
+        {isStaff && <Link to="/productos/nuevo">Nuevo producto</Link>}
       </nav>
 
       <div className="session">
