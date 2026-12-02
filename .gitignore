@@ -1,0 +1,16 @@
+# Python / Django
+.venv/
+venv/
+__pycache__/
+*.pyc
+db.sqlite3
+backend/media/
+
+# Node / React
+node_modules/
+dist/
+.env.local
+
+# Scripts locales con credenciales de prueba del equipo
+iniciar-backend.bat
+crear-admin.bat
